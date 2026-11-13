@@ -18,6 +18,11 @@ export default function LandingHeader({
   const isLoggedIn = Boolean(me);
 
   const { data: installation } = api.useInstallation();
+  const canRegister =
+    !isLoggedIn &&
+    activeKey !== '/register' &&
+    !installation?.workosEnabled &&
+    installation?.isTeamExisting === false;
   const [opened, { toggle }] = useDisclosure(false);
 
   return (
@@ -81,15 +86,13 @@ export default function LandingHeader({
                   Login
                 </Anchor>
               )}
-              {!isLoggedIn &&
-                activeKey !== '/register' &&
-                installation?.isTeamExisting === false && (
-                  <Link href="/register">
-                    <Button variant="primary" size="sm">
-                      Setup Account
-                    </Button>
-                  </Link>
-                )}
+              {canRegister && (
+                <Link href="/register">
+                  <Button variant="primary" size="sm">
+                    Setup Account
+                  </Button>
+                </Link>
+              )}
               {isLoggedIn && (
                 <Link href="/search">
                   <Button variant="primary" size="sm">
@@ -126,15 +129,13 @@ export default function LandingHeader({
                   Login
                 </Anchor>
               )}
-              {!isLoggedIn &&
-                activeKey !== '/register' &&
-                installation?.isTeamExisting === false && (
-                  <Link href="/register">
-                    <Button variant="primary" size="sm" fullWidth>
-                      Setup Account
-                    </Button>
-                  </Link>
-                )}
+              {canRegister && (
+                <Link href="/register">
+                  <Button variant="primary" size="sm" fullWidth>
+                    Setup Account
+                  </Button>
+                </Link>
+              )}
               {isLoggedIn && (
                 <Link href="/search">
                   <Button variant="primary" size="sm" fullWidth>

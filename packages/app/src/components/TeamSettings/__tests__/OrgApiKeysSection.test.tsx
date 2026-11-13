@@ -8,6 +8,7 @@ import { useConfirm } from '@/useConfirm';
 jest.mock('@/api', () => ({
   __esModule: true,
   default: {
+    useInstallation: jest.fn(() => ({ data: { workosEnabled: false } })),
     useOrgApiKeys: jest.fn(),
     useCreateOrgApiKey: jest.fn(),
     useUpdateOrgApiKey: jest.fn(),
@@ -44,6 +45,8 @@ const setKeys = (data: ReturnType<typeof key>[]) =>
 
 beforeEach(() => {
   jest.clearAllMocks();
+  const installation: jest.Mock = jest.mocked(api.useInstallation);
+  installation.mockReturnValue({ data: { workosEnabled: false } });
   confirmAccepts = true;
   setKeys([]);
   mockUseCreate.mockReturnValue({ mutate: createMutate, isPending: false });
@@ -115,6 +118,19 @@ describe('OrgApiKeysSection', () => {
         "Copy this key now. You won't be able to see it again.",
       ),
     ).toBeInTheDocument();
+  });
+
+  it('keeps MCP on OAuth when WorkOS handles sign-in', async () => {
+    const installation: jest.Mock = jest.mocked(api.useInstallation);
+    installation.mockReturnValue({ data: { workosEnabled: true } });
+    renderWithMantine(<OrgApiKeysSection />);
+    await userEvent.click(
+      screen.getByRole('button', { name: 'Create API key' }),
+    );
+    expect(await screen.findByText(/MCP uses OAuth/)).toBeInTheDocument();
+    expect(
+      screen.queryByLabelText('Restrict where this key can be used'),
+    ).not.toBeInTheDocument();
   });
 
   it('restricts a new key to the selected surfaces', async () => {

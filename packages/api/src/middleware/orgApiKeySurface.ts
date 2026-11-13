@@ -2,7 +2,7 @@ import type { OrgApiKeySurface } from '@hyperdx/common-utils/dist/types';
 import type { NextFunction, Request, Response } from 'express';
 
 import { touchOrgApiKeyLastUsed } from '@/controllers/orgApiKey';
-import { validateUserAccessKey } from '@/middleware/auth';
+import { validateMcpUser, validateUserAccessKey } from '@/middleware/auth';
 import { getCounter, getServerSpan } from '@/utils/instrumentation';
 
 const surfaceDenied = getCounter('hyperdx.org_api_key.surface_denied', {
@@ -31,7 +31,7 @@ function deniedMessage(surface: OrgApiKeySurface): string {
  * Refuses an org API key presented on a surface it is not allowed on. Personal
  * access keys and virtual users that are not org keys pass through unchanged.
  *
- * Runs after validateUserAccessKey, which is what loads req.user. An absent
+ * Runs after the surface authenticates the caller. An absent
  * allowedSurfaces list is unrestricted, including for keys created before the
  * field existed; a stored empty list denies every surface.
  */
@@ -84,7 +84,7 @@ function recordOrgApiKeyUsage(
  */
 export function orgKeyAuthChain(surface: OrgApiKeySurface) {
   return [
-    validateUserAccessKey,
+    surface === 'mcp' ? validateMcpUser : validateUserAccessKey,
     requireOrgKeySurface(surface),
     recordOrgApiKeyUsage,
   ];

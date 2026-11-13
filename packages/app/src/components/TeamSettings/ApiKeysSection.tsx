@@ -39,6 +39,8 @@ function APIKeyCopyButton({
 export default function ApiKeysSection({ children }: { children?: ReactNode }) {
   const { data: team, refetch: refetchTeam } = api.useTeam();
   const { data: me, isLoading: isLoadingMe } = api.useMe();
+  const { data: installation } = api.useInstallation();
+  const oauthEnabled = installation?.workosEnabled === true;
   const rotateTeamApiKey = api.useRotateTeamApiKey();
   const rotatePersonalAccessKey = api.useRotatePersonalAccessKey();
   const confirm = useConfirm();
@@ -83,7 +85,9 @@ export default function ApiKeysSection({ children }: { children?: ReactNode }) {
         Rotating your personal access key immediately revokes the current one
         and generates a new one. This action is <b>not reversible</b>. Anything
         still using the old key will start failing with 401 until you update it,
-        including MCP / AI agent configs (Claude Code, Cursor, VS Code, Codex),
+        including{' '}
+        {!oauthEnabled &&
+          'MCP / AI agent configs (Claude Code, Cursor, VS Code, Codex), '}
         external API v2 clients, Terraform / IaC providers, and CI scripts. Your
         browser session is not affected; you will stay signed in.
       </>,
@@ -144,7 +148,11 @@ export default function ApiKeysSection({ children }: { children?: ReactNode }) {
           <SettingsRow
             id="setting-personal-access-key"
             title="Personal access key"
-            description="Acts as you for MCP, the API, and Terraform."
+            description={
+              oauthEnabled
+                ? 'Acts as you for the API and Terraform.'
+                : 'Acts as you for MCP, the API, and Terraform.'
+            }
           >
             <Box flex={1} miw={0} maw={KEY_FIELD_MAX_WIDTH}>
               <APIKeyCopyButton
