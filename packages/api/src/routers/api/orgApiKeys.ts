@@ -11,6 +11,7 @@ import express from 'express';
 import { z } from 'zod/v3';
 import { processRequest, validateRequest } from 'zod-express-middleware';
 
+import * as config from '@/config';
 import {
   createOrgApiKey,
   formatOrgApiKey,
@@ -56,6 +57,15 @@ router.post(
   async (req, res: express.Response<CreateOrgApiKeyApiResponse>, next) => {
     try {
       const { teamId, userId } = getNonNullUserWithTeam(req);
+      if (config.WORKOS) {
+        if (
+          req.body.allowedSurfaces &&
+          !req.body.allowedSurfaces.includes('api')
+        ) {
+          return res.sendStatus(400);
+        }
+        req.body.allowedSurfaces = ['api'];
+      }
       const { doc, key } = await createOrgApiKey(teamId, userId, req.body);
       await doc.populate('createdBy', 'name email');
       orgApiKeyOperations.add(1, { operation: 'create' });

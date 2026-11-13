@@ -38,10 +38,11 @@ const mcpRateLimiter = rateLimiter({
 const methodNotAllowed = (_req: express.Request, res: express.Response) => {
   res.set('Allow', 'POST').sendStatus(405);
 };
-app.get('/', mcpRateLimiter, methodNotAllowed);
+const authenticate = orgKeyAuthChain('mcp');
+app.get('/', mcpRateLimiter, ...authenticate, methodNotAllowed);
 app.delete('/', mcpRateLimiter, methodNotAllowed);
 
-const authorizePost = [mcpRateLimiter, ...orgKeyAuthChain('mcp'), ...parseBody];
+const authorizePost = [mcpRateLimiter, ...authenticate, ...parseBody];
 
 app.post('/', authorizePost, async (req, res) => {
   const transport = new StreamableHTTPServerTransport({

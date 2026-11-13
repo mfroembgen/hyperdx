@@ -10,6 +10,7 @@ import { useConfirm } from '@/useConfirm';
 jest.mock('@/api', () => ({
   __esModule: true,
   default: {
+    useInstallation: jest.fn(() => ({ data: { workosEnabled: false } })),
     useMe: jest.fn(),
     useTeam: jest.fn(),
     useRotateTeamApiKey: jest.fn(),

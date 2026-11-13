@@ -5,13 +5,14 @@ import api from '@/api';
 import { type DeploymentShape } from '@/components/ClickStackOnboarding/installSnippets';
 import McpInstallPanel from '@/components/ClickStackOnboarding/McpInstallPanel';
 
-/**
- * MCP install snippet for the AI agents settings page. Self-managed deployments
- * mount the server at `<origin>/api/mcp` with the user's access key as bearer,
- * and the server resolves the team from that token.
- */
+import McpOAuthSetup from './McpOAuthSetup';
+
+/** Connect clients using the deployment's OAuth or personal-key authentication. */
 export default function McpServerSection() {
   const { data: me, isLoading: isLoadingMe } = api.useMe();
+  const { data: installation, isLoading: isLoadingInstallation } =
+    api.useInstallation();
+  const oauthEnabled = installation?.workosEnabled === true;
 
   const deployment = useMemo<DeploymentShape | null>(() => {
     if (!me?.accessKey) return null;
@@ -21,14 +22,23 @@ export default function McpServerSection() {
     };
   }, [me]);
 
-  if (isLoadingMe || !deployment) {
+  if (
+    isLoadingMe ||
+    isLoadingInstallation ||
+    !me ||
+    (!oauthEnabled && !deployment)
+  ) {
     return null;
   }
 
   return (
     <Box id="mcp_server" data-testid="mcp-server-section">
       <Card>
-        <McpInstallPanel deployment={deployment} />
+        {oauthEnabled ? (
+          <McpOAuthSetup endpoint={`${window.location.origin}/api/mcp`} />
+        ) : deployment ? (
+          <McpInstallPanel deployment={deployment} />
+        ) : null}
       </Card>
     </Box>
   );

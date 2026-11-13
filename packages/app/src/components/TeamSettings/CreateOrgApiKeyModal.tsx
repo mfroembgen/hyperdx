@@ -47,6 +47,8 @@ export default function CreateOrgApiKeyModal({
   onClose: () => void;
 }) {
   const createKey = api.useCreateOrgApiKey();
+  const { data: installation } = api.useInstallation();
+  const oauthEnabled = installation?.workosEnabled === true;
   const [description, setDescription] = useState('');
   const [expiry, setExpiry] = useState<OrgApiKeyExpiry>('30d');
   const [restrictSurfaces, setRestrictSurfaces] = useState(false);
@@ -71,7 +73,9 @@ export default function CreateOrgApiKeyModal({
       {
         description: description.trim(),
         expiry,
-        ...(restrictSurfaces ? { allowedSurfaces: surfaces } : {}),
+        ...(!oauthEnabled && restrictSurfaces
+          ? { allowedSurfaces: surfaces }
+          : {}),
       },
       {
         onSuccess: data => setCreatedKey(data.key),
@@ -135,12 +139,18 @@ export default function CreateOrgApiKeyModal({
               onChange={value => setExpiry(OrgApiKeyExpirySchema.parse(value))}
             />
           </Stack>
-          <Checkbox
-            label="Restrict where this key can be used"
-            checked={restrictSurfaces}
-            onChange={e => setRestrictSurfaces(e.currentTarget.checked)}
-          />
-          {restrictSurfaces && (
+          {oauthEnabled ? (
+            <Text size="sm">
+              This key works with the External API. MCP uses OAuth.
+            </Text>
+          ) : (
+            <Checkbox
+              label="Restrict where this key can be used"
+              checked={restrictSurfaces}
+              onChange={e => setRestrictSurfaces(e.currentTarget.checked)}
+            />
+          )}
+          {!oauthEnabled && restrictSurfaces && (
             <Checkbox.Group
               aria-label="Allowed surfaces"
               value={surfaces}
