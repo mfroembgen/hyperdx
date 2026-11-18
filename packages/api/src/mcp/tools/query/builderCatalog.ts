@@ -39,4 +39,4 @@ export const NOT_REASONS_TO_USE_SQL = [
 export const PREFER_BUILDER_OVER_SQL_NUDGE =
   'PREFER THIS over clickstack_sql. Use SQL only for ' +
   `${SQL_FALLBACK_CRITERIA}. ` +
-  'For needs builders already cover, see the server instructions.';
+  'For examples, see the clickstack_sql tool description.';
