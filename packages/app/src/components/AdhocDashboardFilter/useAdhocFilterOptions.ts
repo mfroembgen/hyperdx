@@ -45,7 +45,7 @@ const STALE_TIME_MS = 1000 * 60 * 5;
 const NO_SOURCES: TSource[] = [];
 const NO_COLUMNS: Set<string> = new Set();
 // getKeyValues already renders a bracket key on a JSON column (`col['a']`) as
-// the `col.a.:String` subcolumn, so these keys need no JSON-specific quoting.
+// `toString(col.a)`, so these keys need no JSON-specific quoting.
 const NO_JSON_COLUMNS: Set<string> = new Set();
 
 const unionSorted = (lists: (string[] | undefined)[]) =>
