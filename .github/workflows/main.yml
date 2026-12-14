@@ -1,7 +1,7 @@
 name: Main
 on:
   push:
-    branches: [main, v1]
+    branches: [main, v1, 'ai/release-*', 'fork-sync/**']
   pull_request:
     branches: [main, v1]
 concurrency:
@@ -101,7 +101,8 @@ jobs:
         run: make ci-unit
   integration-shards:
     name: Integration - Shard ${{ matrix.shard }}
-    timeout-minutes: 16
+    timeout-minutes:
+      ${{ github.repository == 'mfroembgen/hyperdx' && 25 || 16 }}
     runs-on: ubuntu-24.04
     strategy:
       fail-fast: false
