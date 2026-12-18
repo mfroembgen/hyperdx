@@ -42,26 +42,26 @@ When your administrator has enabled [WorkOS AuthKit](DEPLOY.md#workos-authkit),
 use browser OAuth instead of supplying a personal API key:
 
 ```bash
-codex mcp add clickstack --url https://hyperdx.example.com/api/mcp
+codex mcp add clickstack --url https://clickstack.example.com/api/mcp
 codex mcp login clickstack
 ```
 
 For Claude Code:
 
 ```bash
-claude mcp add --transport http clickstack https://hyperdx.example.com/api/mcp
+claude mcp add --transport http clickstack https://clickstack.example.com/api/mcp
 ```
 
 Open `/mcp` in Claude Code to sign in. For Claude's hosted connector, use the
 same MCP URL in its connector settings. Replace the example host with your
 instance and complete the organization's Google login in the browser.
 
-WorkOS handles client registration, browser consent and token refresh. HyperDX
-advertises protected-resource metadata and validates each Connect access token
-against its fixed AuthKit issuer and this exact MCP URL as the audience. It
-verifies the WorkOS profile when first linking an identity, then checks that
-stored identity and current local membership on each request. By default, only
-existing team members can sign in. If the administrator sets
+WorkOS handles client registration, browser consent and token refresh.
+ClickStack advertises protected-resource metadata and validates each Connect
+access token against its fixed AuthKit issuer and this exact MCP URL as the
+audience. It verifies the WorkOS profile when first linking an identity, then
+checks that stored identity and current local membership on each request. By
+default, only existing team members can sign in. If the administrator sets
 `WORKOS_AUTO_JOIN_DOMAIN`, first sign-in with a verified email in that exact
 domain creates a passwordless member in the configured existing team. The server
 grants access only to its configured team. Remove a previous static

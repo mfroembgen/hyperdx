@@ -113,12 +113,12 @@ proxies and DNS changes are not required.
 Set these API runtime variables together:
 
 ```dotenv
-FRONTEND_URL=https://hyperdx.example.com
+FRONTEND_URL=https://clickstack.example.com
 WORKOS_ENABLED=true
 WORKOS_API_KEY=<application-api-key>
 WORKOS_CLIENT_ID=<application-client-id>
 WORKOS_AUTHKIT_DOMAIN=https://your-environment.authkit.app
-WORKOS_TEAM_ID=<existing-hyperdx-team-object-id>
+WORKOS_TEAM_ID=<existing-clickstack-team-object-id>
 ```
 
 Use a fixed HTTPS public frontend origin and AuthKit origin. Partial
@@ -130,44 +130,44 @@ with `false` fail startup rather than silently changing authentication.
 
 Keep `EXPRESS_SESSION_SECRET` stable, private and at least 32 characters long
 across every replica and restart. The official WorkOS Node SDK encrypts its
-session data with this secret; HyperDX stores that data and short-lived login
+session data with this secret; ClickStack stores that data and short-lived login
 state in its existing shared MongoDB session store. Refresh tokens never reach
 frontend JavaScript. Expired access tokens refresh through the SDK; transient
 provider failures preserve the session for a later retry.
 
 ### Configure each application
 
-1. Create an AuthKit application for each HyperDX environment. Use separate
+1. Create an AuthKit application for each ClickStack environment. Use separate
    WorkOS environments where identities must be isolated. Multiple applications
    can share a user base, but each website must have its own client ID.
 2. Enable Google social login and configure its Google OAuth credentials and
    WorkOS callback. Enable only the intended authentication methods. By default,
-   HyperDX users must already belong to the configured team.
+   ClickStack users must already belong to the configured team.
 3. Set the application's redirect URI to
-   `https://hyperdx.example.com/api/auth/workos/callback`, initiate-login URI to
-   `https://hyperdx.example.com/api/auth/workos`, and default sign-out URI to
-   `https://hyperdx.example.com/login`.
+   `https://clickstack.example.com/api/auth/workos/callback`, initiate-login
+   URI to `https://clickstack.example.com/api/auth/workos`, and default
+   sign-out URI to `https://clickstack.example.com/login`.
 4. In Connect configuration, enable Client ID Metadata Documents and Dynamic
    Client Registration for compatible clients. Register the exact MCP resource
-   indicator `https://hyperdx.example.com/api/mcp`. Do not use a shared audience
-   or wildcard across environments.
+   indicator `https://clickstack.example.com/api/mcp`. Do not use a shared
+   audience or wildcard across environments.
 5. Set `WORKOS_SESSION_ISSUER` when the application's session issuer differs
    from `https://api.workos.com/user_management/<WORKOS_CLIENT_ID>`.
    Applications in one WorkOS environment share the default application's
    issuer, so a non-default application requires that environment's actual
-   issuer. HyperDX also verifies the current application's `client_id` for
+   issuer. ClickStack also verifies the current application's `client_id` for
    website sessions.
 
 The website uses the SDK's AuthKit sessions. MCP separately verifies Connect
 access tokens against the AuthKit domain's `/oauth2/jwks`, exact issuer and
 exact MCP resource audience. These token classes cannot substitute for one
-another. When first linking an identity, HyperDX verifies the WorkOS profile and
-binds its issuer/subject to an existing local team member. Later website and MCP
-requests resolve that stored binding and check current membership in MongoDB
+another. When first linking an identity, ClickStack verifies the WorkOS profile
+and binds its issuer/subject to an existing local team member. Later website and
+MCP requests resolve that stored binding and check current membership in MongoDB
 without fetching the profile again. MCP rejects machine-to-machine tokens,
-personal access keys and organization API keys. WorkOS handles OAuth registration, consent,
-authorization codes and refresh; HyperDX does not implement a second OAuth
-server.
+personal access keys and organization API keys. WorkOS handles OAuth
+registration, consent, authorization codes and refresh; ClickStack does not
+implement a second OAuth server.
 
 To let new users join the configured existing team, optionally set
 `WORKOS_AUTO_JOIN_DOMAIN=example.com`. The default is off. The value accepts one
@@ -191,8 +191,8 @@ administrator can restore the retained user record's `team` to the configured
 `WORKOS_TEAM_ID`. Its identity binding is retained, and the previous personal
 API key remains invalid. Legacy mode retains physical member deletion.
 
-Logout submits a same-origin POST, destroys the HyperDX session and redirects to
-WorkOS to end the browser session. MCP clients retain separate OAuth grants;
+Logout submits a same-origin POST, destroys the ClickStack session and redirects
+to WorkOS to end the browser session. MCP clients retain separate OAuth grants;
 revoke a client grant in WorkOS when removing its access. Provider revocation of
 a JWT takes effect when its short access token expires or refresh fails; local
 team authorization is checked on every request.
@@ -212,4 +212,4 @@ credentials while preserving tracing and business context.
 Before rollout, verify [MCP setup](MCP.md), browser login and logout,
 unauthorized users, exact environment/resource isolation, OAuth refresh, and
 requests across multiple replicas and restarts. Provider setup and passing
-source checks do not deploy HyperDX.
+source checks do not deploy ClickStack.
